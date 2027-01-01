@@ -49,8 +49,11 @@ module Twitch
     end
 
     # Requires a signed JWT
-    # target: an array containing broadcast, global, or whisper-<user-id>
-    def send_pubsub_message(broadcaster_id:, target:, message:, is_global_broadcast: nil)
+    # target: an array containing broadcast, global, or whisper-<opaque_user_id>
+    # broadcaster_id is required unless is_global_broadcast is true
+    def send_pubsub_message(target:, message:, broadcaster_id: nil, is_global_broadcast: nil)
+      raise ArgumentError, "broadcaster_id is required unless is_global_broadcast is true" if broadcaster_id.nil? && !is_global_broadcast
+
       attrs = { broadcaster_id: broadcaster_id, target: Array(target), message: message, is_global_broadcast: is_global_broadcast }.compact
       post_request("extensions/pubsub", body: attrs)
     end

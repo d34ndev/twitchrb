@@ -68,6 +68,20 @@ class ExtensionsResourceTest < WebmockTest
     assert_equal true, @client.extensions.send_pubsub_message(broadcaster_id: "123", target: "broadcast", message: "hello")
   end
 
+  def test_extensions_send_pubsub_message_global_broadcast_omits_broadcaster_id
+    stub_helix(:post, "extensions/pubsub",
+      request_body: { target: [ "global" ], message: "hello all", is_global_broadcast: true },
+      status: 204, body: "")
+
+    assert_equal true, @client.extensions.send_pubsub_message(target: "global", message: "hello all", is_global_broadcast: true)
+  end
+
+  def test_extensions_send_pubsub_message_requires_broadcaster_id_for_non_global
+    assert_raises(ArgumentError) do
+      @client.extensions.send_pubsub_message(target: "broadcast", message: "hello")
+    end
+  end
+
   def test_extensions_send_chat_message_sends_broadcaster_id_in_query
     stub_helix(:post, "extensions/chat",
       query: { "broadcaster_id" => "123" },
