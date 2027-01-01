@@ -4,6 +4,26 @@ All notable changes to `twitchrb` are documented in this file.
 
 Published release notes were sourced from GitHub releases where available. Older tag-only versions and the current unreleased work were reconstructed from local git history.
 
+## [2.2.0] - 2027-01-01
+
+Adds the new Custom Power-ups management endpoints, fixes the Guest Star settings HTTP method, and adds several client and OAuth improvements.
+
+### Added
+
+- Custom Power-ups management endpoints (`POST`, `PATCH`, `DELETE /helix/bits/custom_power_ups`) via `custom_power_ups.create`, `custom_power_ups.update`, and `custom_power_ups.delete`, plus `only_manageable_rewards:` filtering on `custom_power_ups.list`.
+- `Twitch::OAuth#authorize_url` helper for building Twitch OAuth authorization URLs.
+- `total_cost` and `max_total_cost` readers on `Twitch::Collection` for EventSub subscription listings.
+
+### Changed
+
+- `extensions.send_pubsub_message` now allows omitting `broadcaster_id:` when `is_global_broadcast: true` (and raises `ArgumentError` if omitted for non-global broadcasts).
+- Replaced `rubocop-rails-omakase` and `activesupport` dev dependencies with a standalone `rubocop` config.
+
+### Fixed
+
+- `guest_star.update_settings` now sends `PATCH /helix/guest_star/channel_settings` instead of `PUT`, matching the Twitch API reference.
+- Automatic `429` retries now fall back to `base_wait` when global `ratelimit-remaining` is non-zero or `ratelimit-reset` is absent (such as per-endpoint rate limits).
+
 ## [2.1.0] - 2026-09-27
 
 Completes the 2.0 cleanup: response objects no longer depend on OpenStruct.
