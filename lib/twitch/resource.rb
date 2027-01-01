@@ -68,7 +68,7 @@ module Twitch
       # Retry once after a 429, waiting until the rate limit window resets
       if response.status == 429 && client.auto_retry_rate_limit
         update_rate_limit(response)
-        client.rate_limiter.wait_if_rate_limited
+        client.rate_limiter.wait_if_rate_limited(force: true)
         response = yield
       end
 

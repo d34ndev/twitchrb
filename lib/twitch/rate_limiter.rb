@@ -57,14 +57,21 @@ module Twitch
       )
     end
 
-    # Wait if rate limited, with exponential backoff
-    def wait_if_rate_limited(base_wait: 1.0, max_wait: 60.0)
-      return if !rate_limited? || reset_in.nil?
-
-      wait_seconds = [ reset_in + 1, max_wait ].min  # Add 1 second buffer
+    # Wait if rate limited. Pass force: true after receiving a 429 response so
+    # per-endpoint rate limits (where global remaining > 0 or reset is absent)
+    # still back off by base_wait instead of retrying immediately.
+    def wait_if_rate_limited(base_wait: 1.0, max_wait: 60.0, force: false)
+      wait_seconds = if rate_limited? && !reset_in.nil?
+        [ reset_in + 1, max_wait ].min  # Add 1 second buffer
+      elsif force
+        [ base_wait, max_wait ].min
+      else
+        return
+      end
 
       if logger
-        logger.warn("Rate limited. Waiting #{wait_seconds} seconds until reset at #{Time.at(reset_at)}")
+        reason = reset_at ? "until reset at #{Time.at(reset_at)}" : "before retry"
+        logger.warn("Rate limited. Waiting #{wait_seconds} seconds #{reason}")
       end
 
       sleep(wait_seconds)

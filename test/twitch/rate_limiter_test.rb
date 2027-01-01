@@ -206,4 +206,30 @@ class RateLimiterTest < Minitest::Test
     # Should return immediately
     assert elapsed < 0.1
   end
+
+  def test_wait_if_rate_limited_with_force_falls_back_to_base_wait
+    headers = {
+      "ratelimit-limit" => "120",
+      "ratelimit-remaining" => "50",
+      "ratelimit-reset" => (Time.now.to_i + 60).to_s
+    }
+
+    @limiter.update(headers)
+
+    start_time = Time.now
+    @limiter.wait_if_rate_limited(base_wait: 0.05, max_wait: 0.2, force: true)
+    elapsed = Time.now - start_time
+
+    assert elapsed >= 0.04, "Should have waited base_wait when forced"
+    assert elapsed < 0.25, "Should not have waited for reset_in when remaining > 0"
+  end
+
+  def test_wait_if_rate_limited_with_force_and_no_headers
+    start_time = Time.now
+    @limiter.wait_if_rate_limited(base_wait: 0.05, max_wait: 0.2, force: true)
+    elapsed = Time.now - start_time
+
+    assert elapsed >= 0.04, "Should have waited base_wait when forced with no headers"
+    assert elapsed < 0.25
+  end
 end
