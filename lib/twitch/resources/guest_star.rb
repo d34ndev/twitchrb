@@ -13,7 +13,7 @@ module Twitch
     # Available attributes: is_moderator_send_live_enabled, slot_count, is_browser_source_audio_enabled,
     # group_layout, regenerate_browser_sources
     def update_settings(broadcaster_id:, **attributes)
-      put_request(query_path("guest_star/channel_settings", broadcaster_id: broadcaster_id), body: attributes)
+      patch_request(query_path("guest_star/channel_settings", broadcaster_id: broadcaster_id), body: attributes)
     end
 
     # Required scope: channel:read:guest_star, channel:manage:guest_star, moderator:read:guest_star or moderator:manage:guest_star

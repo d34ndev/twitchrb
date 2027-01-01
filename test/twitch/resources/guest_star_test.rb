@@ -16,7 +16,7 @@ class GuestStarResourceTest < WebmockTest
   end
 
   def test_guest_star_update_settings_sends_broadcaster_id_in_query
-    stub_helix(:put, "guest_star/channel_settings", query: { "broadcaster_id" => "123" }, request_body: { slot_count: 3 },
+    stub_helix(:patch, "guest_star/channel_settings", query: { "broadcaster_id" => "123" }, request_body: { slot_count: 3 },
       status: 204, body: "")
 
     assert_equal true, @client.guest_star.update_settings(broadcaster_id: "123", slot_count: 3)
