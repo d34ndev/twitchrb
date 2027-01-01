@@ -2,7 +2,7 @@ module Twitch
   class Collection
     include Enumerable
 
-    attr_reader :data, :total, :cursor, :errors
+    attr_reader :data, :total, :cursor, :errors, :total_cost, :max_total_cost
 
     def self.from_response(response, type:, next_page: nil)
       body = response.body
@@ -13,7 +13,9 @@ module Twitch
         total: body["total"] || data.count,
         cursor: cursor_from(body["pagination"]),
         next_page: next_page,
-        errors: (body["errors"] || []).map { |attrs| Object.new(attrs) }
+        errors: (body["errors"] || []).map { |attrs| Object.new(attrs) },
+        total_cost: body["total_cost"],
+        max_total_cost: body["max_total_cost"]
       )
     end
 
@@ -25,12 +27,14 @@ module Twitch
 
     # next_page is a callable that takes a cursor and returns the following Collection.
     # errors lists items that failed, for endpoints that report partial failures (e.g. Update Conduit Shards).
-    def initialize(data:, total:, cursor:, next_page: nil, errors: [])
+    def initialize(data:, total:, cursor:, next_page: nil, errors: [], total_cost: nil, max_total_cost: nil)
       @data = data
       @total = total
       @cursor = cursor
       @next_page = next_page
       @errors = errors
+      @total_cost = total_cost
+      @max_total_cost = max_total_cost
     end
 
     def each(&block)

@@ -47,4 +47,12 @@ class CollectionTest < Minitest::Test
     assert_equal [], Twitch::Collection.new(data: [], total: 0, cursor: nil).errors
   end
 
+  def test_from_response_reads_eventsub_cost_metadata
+    response = FakeResponse.new({ "data" => [], "total" => 0, "total_cost" => 12, "max_total_cost" => 10000 })
+
+    collection = Twitch::Collection.from_response(response, type: Twitch::Object)
+
+    assert_equal 12, collection.total_cost
+    assert_equal 10000, collection.max_total_cost
+  end
 end

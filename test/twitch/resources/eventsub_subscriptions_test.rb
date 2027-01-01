@@ -16,6 +16,8 @@ class EventsubSubscriptionsResourceTest < WebmockTest
 
     assert_equal Twitch::Collection, subs.class
     assert subs.data.all? { |sub| sub.is_a?(Twitch::EventsubSubscription) }
+    assert_equal 0, subs.total_cost
+    assert_equal 10000, subs.max_total_cost
   end
 
   def test_eventsub_subscriptions_list_with_app_token
