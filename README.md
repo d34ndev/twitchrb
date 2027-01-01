@@ -617,12 +617,34 @@ Other readers: `message_id`, `message_type`, `timestamp`, `retry?`, `subscriptio
 
 ```ruby
 # Get all custom Power-ups for a broadcaster
-# Required scope: bits:read
-# broadcaster_id must match the currently authenticated user
+# Required scope: bits:read or channel:manage:power_ups (user or app access token)
 @client.custom_power_ups.list(broadcaster_id: 123)
 
-# Filter custom Power-ups by ID
+# Filter custom Power-ups by ID or to those managed by your app
 @client.custom_power_ups.list(broadcaster_id: 123, ids: ["power-up-1", "power-up-2"])
+@client.custom_power_ups.list(broadcaster_id: 123, only_manageable_rewards: true)
+
+# Create a custom Power-up (beta)
+# Required scope: channel:manage:power_ups (user or app access token)
+@client.custom_power_ups.create(
+  broadcaster_id: 123,
+  title: "Alert the Horde",
+  bits: 100,
+  background_color: "#9147FF"
+)
+
+# Update a custom Power-up created by your app (beta)
+@client.custom_power_ups.update(
+  broadcaster_id: 123,
+  id: "92af127c-7326-4483-a52b-b0da0be61c02",
+  is_enabled: false
+)
+
+# Delete a custom Power-up created by your app (beta)
+@client.custom_power_ups.delete(
+  broadcaster_id: 123,
+  id: "92af127c-7326-4483-a52b-b0da0be61c02"
+)
 ```
 
 ### EventSub Conduits
