@@ -7,7 +7,6 @@ gem "rake", "~> 13.0"
 gem "minitest", "~> 6.1"
 gem "dotenv"
 gem "webmock"
-gem "rubocop-rails-omakase", require: false
-gem "activesupport", ">= 4.2.0", "< 9.0"
+gem "rubocop", require: false
 gem "irb"
 gem "cgi"
