@@ -270,8 +270,15 @@ with Twitch's message available as `error.twitch_error_message`.
 # Create an app access token (client credentials grant flow)
 @oauth.create(grant_type: "client_credentials")
 
-# Exchange the code from the authorization code grant flow for a user access token
+# Build the authorization URL to redirect users to (authorization code grant flow)
 # https://dev.twitch.tv/docs/authentication/getting-tokens-oauth/#authorization-code-grant-flow
+url = @oauth.authorize_url(
+  redirect_uri: "http://localhost:3000/callback",
+  scope: ["user:read:email", "chat:read"],
+  state: "random-csrf-token"
+)
+
+# Exchange the code from the authorization code grant flow for a user access token
 token = @oauth.exchange_code(code: params[:code], redirect_uri: "http://localhost:3000/callback")
 token.access_token
 token.refresh_token

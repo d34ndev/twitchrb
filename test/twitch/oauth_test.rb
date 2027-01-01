@@ -270,4 +270,38 @@ class OAuthTest < WebmockTest
     error = assert_raises(Twitch::Error) { @oauth.create(grant_type: "client_credentials") }
     assert_instance_of Twitch::Errors::InternalError, error
   end
+
+  def test_oauth_authorize_url_with_defaults
+    url = @oauth.authorize_url(redirect_uri: "http://localhost:3000/callback")
+    uri = URI(url)
+    params = URI.decode_www_form(uri.query).to_h
+
+    assert_equal "https", uri.scheme
+    assert_equal "id.twitch.tv", uri.host
+    assert_equal "/oauth2/authorize", uri.path
+    assert_equal(
+      {
+        "client_id" => "test_client_id",
+        "redirect_uri" => "http://localhost:3000/callback",
+        "response_type" => "code"
+      },
+      params
+    )
+  end
+
+  def test_oauth_authorize_url_with_scopes_state_and_extra_params
+    url = @oauth.authorize_url(
+      redirect_uri: "http://localhost:3000/callback",
+      scope: [ "user:read:email", "chat:read" ],
+      state: "csrf-token",
+      force_verify: true,
+      nonce: "abc123"
+    )
+    params = URI.decode_www_form(URI(url).query).to_h
+
+    assert_equal "user:read:email chat:read", params["scope"]
+    assert_equal "csrf-token", params["state"]
+    assert_equal "true", params["force_verify"]
+    assert_equal "abc123", params["nonce"]
+  end
 end

@@ -1,3 +1,5 @@
+require "uri"
+
 module Twitch
   class OAuth
     BASE_URL = "https://id.twitch.tv/oauth2"
@@ -21,6 +23,21 @@ module Twitch
         grant_type: grant_type,
         scope: scope_string(scope)
       ))
+    end
+
+    # Builds the authorization URL to redirect users to for the Authorization Code (or Implicit/OIDC) flow.
+    # scope can be an array or a space-delimited string. Extra params (e.g. nonce, claims) are included as query parameters.
+    def authorize_url(redirect_uri:, scope: nil, state: nil, force_verify: nil, response_type: "code", **params)
+      query = {
+        client_id: client_id,
+        redirect_uri: redirect_uri,
+        response_type: response_type,
+        scope: scope_string(scope),
+        state: state,
+        force_verify: force_verify
+      }.merge(params).compact
+
+      "#{BASE_URL}/authorize?#{URI.encode_www_form(query)}"
     end
 
     # Exchanges the code from the authorization code grant flow for an access token and refresh token
